@@ -15,6 +15,7 @@ import java.util.List;
 public class JobScheduler {
 
     private final JobRepository jobRepository;
+    private final JobScheduler jobScheduler;
 
     @Scheduled(fixedDelay = 5000)
     public void processPendingJobs() {
@@ -23,8 +24,5 @@ public class JobScheduler {
         for(Job job: readyJobs) {
             System.out.println("Ready for execution: " + job.getName());
         }
-
-
-
     }
 }

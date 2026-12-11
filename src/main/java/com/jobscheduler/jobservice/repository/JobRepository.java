@@ -6,6 +6,7 @@ import com.jobscheduler.jobservice.enums.JobType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,8 +14,7 @@ import java.util.UUID;
 public interface JobRepository extends JpaRepository<Job, UUID> {
 
     List<Job> findByName(String name);
-    List<Job> findByStatus(JobStatus status);
+    List<Job> findByStatusAndScheduledAtLessThanEqual(JobStatus status, Instant scheduledAt);
     List<Job> findByType(JobType type);
-
-
+    List<Job> findByStatus(JobStatus status);
 }

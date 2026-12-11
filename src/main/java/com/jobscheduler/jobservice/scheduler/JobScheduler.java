@@ -1,9 +1,14 @@
 package com.jobscheduler.jobservice.scheduler;
 
+import com.jobscheduler.jobservice.entity.Job;
+import com.jobscheduler.jobservice.enums.JobStatus;
 import com.jobscheduler.jobservice.repository.JobRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -13,7 +18,13 @@ public class JobScheduler {
 
     @Scheduled(fixedDelay = 5000)
     public void processPendingJobs() {
-        System.out.println("it will execute after every 5 second");
+        Instant currentTime = Instant.now();
+        List<Job> readyJobs = jobRepository.findByStatusAndScheduledAtLessThanEqual(JobStatus.PENDING, currentTime);
+        for(Job job: readyJobs) {
+            System.out.println("Ready for execution: " + job.getName());
+        }
+
+
 
     }
 }

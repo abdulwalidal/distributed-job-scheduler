@@ -1,7 +1,9 @@
 package com.jobscheduler.jobservice.scheduler;
 
+import com.jobscheduler.jobservice.dto.JobMessage;
 import com.jobscheduler.jobservice.entity.Job;
 import com.jobscheduler.jobservice.enums.JobStatus;
+import com.jobscheduler.jobservice.producer.JobProducer;
 import com.jobscheduler.jobservice.repository.JobRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -15,14 +17,27 @@ import java.util.List;
 public class JobScheduler {
 
     private final JobRepository jobRepository;
-    private final JobScheduler jobScheduler;
+    private final JobProducer jobProducer;
 
     @Scheduled(fixedDelay = 5000)
     public void processPendingJobs() {
         Instant currentTime = Instant.now();
         List<Job> readyJobs = jobRepository.findByStatusAndScheduledAtLessThanEqual(JobStatus.PENDING, currentTime);
         for(Job job: readyJobs) {
-            System.out.println("Ready for execution: " + job.getName());
+            JobMessage jobMessage = new JobMessage();
+            jobMessage.setId(job.getId());
+            jobMessage.setName(job.getName());
+            jobMessage.setPayload(job.getPayload());
+            jobMessage.setType(job.getType());
+
+            if(jobProducer.publishMessage(jobMessage)) {
+                job.setStatus(JobStatus.QUEUE);
+                jobRepository.save(job);
+
+            }
+
+
+           // System.out.println("Ready for execution: " + job.getName());
         }
     }
 }

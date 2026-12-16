@@ -18,17 +18,25 @@ public class JobProducer {
 
 
 
+    // Receives a job message and tells us whether sending was successful
     public boolean publishMessage(JobMessage message) {
 
         try {
+            // tracking object for this message
             CorrelationData correlationData = new CorrelationData();
+
+            // sends the message to rabbitmq exchange using the routing key
             rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE,
                     RabbitMQConfig.ROUTING_KEY,
                     message,
                     correlationData);
 
+
+            // waits for 5 seconds for rabbitmq
             CorrelationData.Confirm confirm = correlationData.getFuture().get(5, TimeUnit.SECONDS);
 
+            // Checks that RabbitMQ accepted the message
+            // and did not return it because no queue matched
             if (confirm.ack() && correlationData.getReturned() == null) {
                 return true;
             }

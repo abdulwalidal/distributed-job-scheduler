@@ -41,6 +41,7 @@ public class JobWorker {
             job.setStatus(JobStatus.COMPLETED);
             jobRepository.save(job);
         } catch (Exception e) {
+            System.out.println("Job execution failed: " + e.getMessage());
             job.setRetryCount(job.getRetryCount() + 1);
             if(job.getRetryCount() <=3) {
                 job.setStatus(JobStatus.PENDING);
@@ -52,11 +53,13 @@ public class JobWorker {
                 job.setStatus(JobStatus.FAILED);
 
                 System.out.println("Maximum retries reached: " + job.getName());
-                jobRepository.save(job);
+
             }
 
 
 
         }
+
+        jobRepository.save(job);
     }
 }

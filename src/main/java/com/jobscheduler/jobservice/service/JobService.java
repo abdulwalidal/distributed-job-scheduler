@@ -28,6 +28,7 @@ public class JobService {
         job.setPayload(request.getPayload());
         job.setType(request.getType());
         job.setScheduledAt(request.getScheduledAt());
+        job.setNextRetryAt(request.getScheduledAt());
         job.setStatus(JobStatus.PENDING);
         job.setCreatedAt(Instant.now());
 

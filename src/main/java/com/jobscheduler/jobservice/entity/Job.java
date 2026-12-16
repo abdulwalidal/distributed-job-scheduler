@@ -18,10 +18,12 @@ public class Job {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+    private Integer retryCount = 0;
 
     private String name;
     private String payload;
     private Instant scheduledAt;
+    private Instant nextRetryAt;
     private Instant createdAt;
 
     @Enumerated(EnumType.STRING)

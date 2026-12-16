@@ -22,7 +22,7 @@ public class JobScheduler {
     @Scheduled(fixedDelay = 5000)
     public void processPendingJobs() {
         Instant currentTime = Instant.now();
-        List<Job> readyJobs = jobRepository.findByStatusAndScheduledAtLessThanEqual(JobStatus.PENDING, currentTime);
+        List<Job> readyJobs = jobRepository.findByStatusAndNextRetryAtLessThanEqual(JobStatus.PENDING, currentTime);
         for(Job job: readyJobs) {
             JobMessage jobMessage = new JobMessage();
             jobMessage.setId(job.getId());
@@ -31,7 +31,7 @@ public class JobScheduler {
             jobMessage.setType(job.getType());
 
             if(jobProducer.publishMessage(jobMessage)) {
-                job.setStatus(JobStatus.QUEUE);
+                job.setStatus(JobStatus.QUEUED);
                 jobRepository.save(job);
 
             }

@@ -15,6 +15,8 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
 
     List<Job> findByName(String name);
     List<Job> findByStatusAndScheduledAtLessThanEqual(JobStatus status, Instant scheduledAt);
+    List<Job> findByStatusAndNextRetryAtLessThanEqual(
+            JobStatus status, Instant nextRetryAt);
     List<Job> findByType(JobType type);
     List<Job> findByStatus(JobStatus status);
 }

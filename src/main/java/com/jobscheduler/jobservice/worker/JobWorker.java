@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
+
 @Component
 @RequiredArgsConstructor
 public class JobWorker {
@@ -39,9 +41,22 @@ public class JobWorker {
             job.setStatus(JobStatus.COMPLETED);
             jobRepository.save(job);
         } catch (Exception e) {
-            job.setStatus(JobStatus.FAILED);
-            jobRepository.save(job);
-            System.out.println("Job Failed" + e.getMessage());
+            job.setRetryCount(job.getRetryCount() + 1);
+            if(job.getRetryCount() <=3) {
+                job.setStatus(JobStatus.PENDING);
+
+                // Retry after 10 seconds
+                job.setNextRetryAt(Instant.now().plusSeconds(10));
+                System.out.println("Retry scheduled: " + job.getName());
+            } else {
+                job.setStatus(JobStatus.FAILED);
+
+                System.out.println("Maximum retries reached: " + job.getName());
+                jobRepository.save(job);
+            }
+
+
+
         }
     }
 }

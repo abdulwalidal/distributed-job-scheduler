@@ -46,5 +46,11 @@ public class JobController {
         return jobService.getJobsByName(name);
     }
 
+    @DeleteMapping
+    public void deleteJob() {
+        jobService.deleteAllJobs();
+    }
+
+
 
 }

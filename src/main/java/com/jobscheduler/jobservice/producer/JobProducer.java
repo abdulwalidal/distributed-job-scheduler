@@ -54,4 +54,40 @@ public class JobProducer {
 
     }
 
+    public boolean failedPublishMessage(JobMessage message) {
+
+        try {
+
+            CorrelationData correlationData = new CorrelationData();
+
+            // send the failed messages to Rabbitmq exchange using the routing key
+            rabbitTemplate.convertAndSend(
+                    RabbitMQConfig.DLX,
+                    RabbitMQConfig.DLQ_ROUTING_KEY,
+                    message,
+                    correlationData
+            );
+
+            //wait for specific time for rabbitmq
+            CorrelationData.Confirm confirm = correlationData.getFuture().get(5, TimeUnit.SECONDS);
+
+            if (confirm.ack() && correlationData.getReturned() == null) {
+                return true;
+            }
+        } catch(InterruptedException e) {
+            Thread.currentThread()
+                    .interrupt();
+            return false;
+        } catch (Exception e) {
+            System.err.println("Publishing failed: " + e.getMessage());
+        }
+
+        return false;
+
+
+
+
+    }
+
+
 }

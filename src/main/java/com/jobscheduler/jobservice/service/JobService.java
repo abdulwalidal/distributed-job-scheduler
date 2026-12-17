@@ -55,5 +55,11 @@ public class JobService {
         return jobRepository.findByType(type);
     }
 
+    public void deleteAllJobs() {
+        jobRepository.deleteAll();
+
+    }
+
+
 
 }
